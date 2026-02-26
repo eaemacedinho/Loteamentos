@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LoteX — Plataforma de Gestão de Loteamentos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --terra: #C8621A;
+    --terra-light: #E8874A;
+    --terra-dark: #8C420E;
+    --soil: #2A1F14;
+    --cream: #F5F0E8;
+    --sage: #4A6741;
+    --sage-light: #7A9B70;
+    --sand: #D4B896;
+    --concrete: #8A8680;
+    --white: #FDFAF6;
+    --card-bg: #FFFFFF;
+    --border: rgba(42,31,20,0.1);
+    --text-primary: #1A1410;
+    --text-secondary: #6B5C4E;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  /* HEADER NAV */
+  .app-header {
+    background: var(--soil);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--white);
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--terra);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  .logo span { color: var(--terra-light); }
+
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .nav-tab {
+    padding: 8px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    color: rgba(245,240,232,0.5);
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s;
+    border: none;
+    background: none;
+    letter-spacing: 0.01em;
+  }
+
+  .nav-tab.active {
+    background: rgba(200,98,26,0.2);
+    color: var(--terra-light);
+    font-weight: 500;
+  }
+
+  .nav-tab:hover:not(.active) { color: rgba(245,240,232,0.8); }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .notif-btn {
+    width: 36px; height: 36px;
+    background: rgba(245,240,232,0.08);
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    color: rgba(245,240,232,0.6);
+    font-size: 16px;
+  }
+
+  .notif-dot {
+    position: absolute;
+    top: 7px; right: 7px;
+    width: 7px; height: 7px;
+    background: var(--terra);
+    border-radius: 50%;
+    border: 2px solid var(--soil);
+  }
+
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(245,240,232,0.08);
+    padding: 6px 12px 6px 6px;
+    border-radius: 20px;
+    cursor: pointer;
+  }
+
+  .user-avatar {
+    width: 28px; height: 28px;
+    background: var(--terra);
+    border-radius: 50%;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .user-name { font-size: 12px; color: rgba(245,240,232,0.7); font-weight: 400; }
+
+  /* SCREEN CONTAINER */
+  .screen-section {
+    padding: 48px 40px;
+    min-height: calc(100vh - 64px);
+    display: none;
+    animation: fadeIn 0.35s ease;
+  }
+
+  .screen-section.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .screen-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--terra);
+    margin-bottom: 6px;
+  }
+
+  .screen-label::before {
+    content: '';
+    width: 16px; height: 2px;
+    background: var(--terra);
+    border-radius: 2px;
+  }
+
+  .screen-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--soil);
+    letter-spacing: -0.03em;
+    margin-bottom: 32px;
+    line-height: 1.1;
+  }
+
+  /* ========== SCREEN 1: DASHBOARD ========== */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .kpi-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(42,31,20,0.1);
+  }
+
+  .kpi-card.highlight {
+    background: var(--soil);
+    border-color: var(--soil);
+  }
+
+  .kpi-card.highlight .kpi-label { color: rgba(245,240,232,0.5); }
+  .kpi-card.highlight .kpi-value { color: var(--white); }
+  .kpi-card.highlight .kpi-delta { color: var(--terra-light); }
+
+  .kpi-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: var(--cream);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    margin-bottom: 16px;
+  }
+
+  .kpi-card.highlight .kpi-icon { background: rgba(200,98,26,0.2); }
+
+  .kpi-label {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .kpi-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--soil);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .kpi-delta {
+    font-size: 12px;
+    color: var(--sage);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .kpi-delta.neg { color: #C85A4A; }
+
+  .kpi-bg-shape {
+    position: absolute;
+    right: -20px; top: -20px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: rgba(200,98,26,0.06);
+  }
+
+  /* Dashboard bottom grid */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .dash-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 24px;
+    border: 1px solid var(--border);
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--soil);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title-action {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--terra);
+    cursor: pointer;
+  }
+
+  /* Mini chart */
+  .mini-chart {
+    height: 120px;
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding: 0 4px;
+  }
+
+  .bar {
+    flex: 1;
+    border-radius: 4px 4px 0 0;
+    transition: opacity 0.2s;
+    position: relative;
+    min-height: 8px;
+  }
+
+  .bar:hover { opacity: 0.85; }
+  .bar-label {
+    position: absolute;
+    bottom: -18px;
+    left: 50%; transform: translateX(-50%);
+    font-size: 10px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .bar-amount {
+    position: absolute;
+    top: -20px;
+    left: 50%; transform: translateX(-50%);
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--soil);
+    white-space: nowrap;
+  }
+
+  /* Activity list */
+  .activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .activity-item:last-child { border-bottom: none; }
+
+  .activity-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .activity-text { font-size: 13px; color: var(--text-primary); line-height: 1.4; }
+  .activity-time { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+  /* Donut chart placeholder */
+  .donut-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .donut-svg { filter: drop-shadow(0 4px 12px rgba(42,31,20,0.1)); }
+
+  .donut-legend { width: 100%; }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    margin-right: 6px;
+    display: inline-block;
+  }
+
+  .legend-val { font-weight: 500; color: var(--text-primary); }
+
+  /* ========== SCREEN 2: LOTEAMENTOS MAP ========== */
+  .lot-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .lot-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .lot-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(42,31,20,0.12);
+  }
+
+  .lot-map-thumb {
+    height: 160px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .lot-map-thumb svg { width: 100%; height: 100%; }
+
+  .lot-status-badge {
+    position: absolute;
+    top: 12px; right: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .badge-active { background: rgba(74,103,65,0.9); color: #D4EDD0; }
+  .badge-obras { background: rgba(200,98,26,0.9); color: #FFE4D0; }
+  .badge-prospect { background: rgba(42,31,20,0.75); color: #D4C4B8; }
+
+  .lot-info { padding: 18px 20px; }
+
+  .lot-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--soil);
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+
+  .lot-location { font-size: 12px; color: var(--text-secondary); margin-bottom: 14px; }
+
+  .lot-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .lot-stat-item { text-align: center; }
+
+  .lot-stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--soil);
+    display: block;
+    letter-spacing: -0.03em;
+  }
+
+  .lot-stat-label { font-size: 10px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .lot-progress-bar {
+    height: 4px;
+    background: var(--cream);
+    border-radius: 2px;
+    margin-top: 14px;
+    overflow: hidden;
+  }
+
+  .lot-progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--terra), var(--terra-light));
+  }
+
+  /* ========== SCREEN 3: VENDAS ========== */
+  .vendas-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 28px;
+  }
+
+  .btn-primary {
+    background: var(--terra);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s;
+    letter-spacing: 0.01em;
+  }
+
+  .btn-primary:hover { background: var(--terra-dark); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1.5px solid var(--border);
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--terra); color: var(--terra); }
+
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .filter-chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 400;
+    border: 1.5px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-chip.active {
+    background: var(--soil);
+    border-color: var(--soil);
+    color: var(--white);
+  }
+
+  .table-wrap {
+    background: var(--card-bg);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .table-header {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 1fr 1fr 1fr 0.8fr;
+    padding: 14px 24px;
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+  }
+
+  .table-row {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 1fr 1fr 1fr 0.8fr;
+    padding: 16px 24px;
+    border-bottom: 1px solid rgba(42,31,20,0.05);
+    align-items: center;
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+
+  .table-row:hover { background: rgba(200,98,26,0.03); }
+  .table-row:last-child { border-bottom: none; }
+
+  .client-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .client-av {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .client-name { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+  .client-email { font-size: 11px; color: var(--text-secondary); }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+
+  .status-ativo { background: #EAF5E8; color: #3A6E35; }
+  .status-atraso { background: #FEF0EC; color: #C85A4A; }
+  .status-analise { background: #FFF4E6; color: #C87A26; }
+
+  .cell-text { font-size: 13.5px; color: var(--text-primary); }
+  .cell-sub { font-size: 11px; color: var(--text-secondary); }
+
+  /* ========== SCREEN 4: PARCELAS/COBRANÇA ========== */
+  .cobranca-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 24px;
+  }
+
+  .sidebar-panel {
+    background: var(--card-bg);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .sidebar-panel-header {
+    padding: 20px;
+    background: var(--soil);
+    color: var(--white);
+  }
+
+  .sidebar-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .sidebar-sub { font-size: 12px; color: rgba(245,240,232,0.5); }
+
+  .sidebar-list { padding: 8px 0; }
+
+  .sidebar-item {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-bottom: 1px solid rgba(42,31,20,0.05);
+  }
+
+  .sidebar-item:hover { background: rgba(200,98,26,0.04); }
+  .sidebar-item.selected { background: rgba(200,98,26,0.08); border-left: 3px solid var(--terra); }
+
+  .si-name { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+  .si-info { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+  .si-badge { font-size: 11px; padding: 3px 8px; border-radius: 4px; }
+
+  .parcela-detail { display: flex; flex-direction: column; gap: 20px; }
+
+  .parcela-hero {
+    background: var(--soil);
+    border-radius: 16px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .parcela-hero::before {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(200,98,26,0.15);
+  }
+
+  .parcela-hero::after {
+    content: '';
+    position: absolute;
+    right: 60px; bottom: -60px;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: rgba(200,98,26,0.1);
+  }
+
+  .ph-eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(245,240,232,0.45);
+    margin-bottom: 8px;
+  }
+
+  .ph-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -0.03em;
+    margin-bottom: 4px;
+  }
+
+  .ph-lot { font-size: 13px; color: rgba(245,240,232,0.55); margin-bottom: 24px; }
+
+  .ph-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .ph-stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -0.04em;
+  }
+
+  .ph-stat-label { font-size: 11px; color: rgba(245,240,232,0.45); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 3px; }
+
+  /* Timeline */
+  .timeline { position: relative; }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 18px; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--border);
+  }
+
+  .timeline-item {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .ti-dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .ti-dot.paid { background: #EAF5E8; color: #3A6E35; }
+  .ti-dot.pending { background: #FFF4E6; color: #C87A26; }
+  .ti-dot.overdue { background: #FEF0EC; color: #C85A4A; }
+
+  .ti-content {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    flex: 1;
+  }
+
+  .ti-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  .ti-title { font-size: 13.5px; font-weight: 500; color: var(--text-primary); }
+  .ti-val { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--soil); }
+  .ti-date { font-size: 11px; color: var(--text-secondary); }
+
+  /* ========== SCREEN 5: OBRAS ========== */
+  .obras-kanban {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .kanban-col { }
+
+  .kanban-col-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding: 0 4px;
+  }
+
+  .kanban-col-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .kanban-count {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--cream);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .kanban-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .kanban-card:hover {
+    transform: translateX(3px);
+    box-shadow: 0 4px 20px rgba(42,31,20,0.08);
+  }
+
+  .kc-tag {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+    display: inline-block;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .tag-infra { background: #E8F0E6; color: #4A6741; }
+  .tag-pavimentacao { background: #FFF0E0; color: #C87826; }
+  .tag-esgoto { background: #E8F0FA; color: #2A5A8A; }
+  .tag-energia { background: #FEF0EC; color: #C85A4A; }
+  .tag-demarcacao { background: #F0E8FA; color: #7A4AAA; }
+
+  .kc-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--soil);
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+
+  .kc-lot { font-size: 11px; color: var(--text-secondary); margin-bottom: 12px; }
+
+  .kc-progress {
+    height: 4px;
+    background: var(--cream);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .kc-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--terra), var(--terra-light));
+  }
+
+  .kc-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-secondary);
+    align-items: center;
+  }
+
+  .kc-avatars {
+    display: flex;
+  }
+
+  .kc-av {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 2px solid white;
+    margin-left: -5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 8px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .kc-av:first-child { margin-left: 0; }
+
+  /* ========== SCREEN 6: COMUNICAÇÃO ========== */
+  .comms-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 24px;
+  }
+
+  .compose-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 28px;
+  }
+
+  .compose-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--soil);
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+  }
+
+  .form-group { margin-bottom: 16px; }
+
+  .form-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text-primary);
+    background: var(--cream);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--terra);
+    background: white;
+  }
+
+  .form-textarea { resize: none; height: 100px; }
+
+  .channel-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .channel-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: white;
+    cursor: pointer;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    font-weight: 400;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .channel-btn .ch-icon { font-size: 20px; }
+  .channel-btn.active { border-color: var(--terra); background: rgba(200,98,26,0.05); color: var(--terra); font-weight: 500; }
+
+  .msgs-panel {
+    background: var(--card-bg);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .msgs-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .msgs-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--soil);
+  }
+
+  .msg-item {
+    padding: 16px 24px;
+    border-bottom: 1px solid rgba(42,31,20,0.05);
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    gap: 12px;
+    align-items: start;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .msg-item:hover { background: rgba(200,98,26,0.03); }
+  .msg-item.unread { background: rgba(200,98,26,0.04); }
+
+  .msg-av {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .msg-name { font-size: 13px; font-weight: 500; color: var(--text-primary); margin-bottom: 2px; }
+  .msg-preview { font-size: 12px; color: var(--text-secondary); line-height: 1.35; }
+  .msg-time { font-size: 11px; color: var(--text-secondary); white-space: nowrap; }
+  .msg-unread-dot { width: 8px; height: 8px; background: var(--terra); border-radius: 50%; margin-top: 4px; margin-left: auto; }
+
+  /* NAV SWITCHER */
+  .demo-nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 0;
+    padding: 0 40px;
+    overflow-x: auto;
+  }
+
+  .demo-nav-btn {
+    padding: 14px 20px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    color: var(--text-secondary);
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    margin-bottom: -1px;
+  }
+
+  .demo-nav-btn.active {
+    color: var(--terra);
+    border-bottom-color: var(--terra);
+    font-weight: 500;
+  }
+
+  /* TOOLTIP LABEL */
+  .mockup-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--soil);
+    color: rgba(245,240,232,0.6);
+    font-size: 11px;
+    padding: 8px 40px;
+    letter-spacing: 0.04em;
+  }
+
+  .mockup-label strong { color: var(--terra-light); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<!-- APP HEADER -->
+<header class="app-header">
+  <div class="logo">
+    <div class="logo-icon">⬡</div>
+    Lote<span>X</span>
+  </div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active">Dashboard</button>
+    <button class="nav-tab">Loteamentos</button>
+    <button class="nav-tab">Vendas</button>
+    <button class="nav-tab">Cobranças</button>
+    <button class="nav-tab">Obras</button>
+    <button class="nav-tab">Comunicação</button>
+  </nav>
+  <div class="header-right">
+    <button class="notif-btn">🔔<span class="notif-dot"></span></button>
+    <div class="user-pill">
+      <div class="user-avatar">RM</div>
+      <span class="user-name">Rafael M.</span>
+    </div>
+  </div>
+</header>
+
+<!-- DEMO SCREEN NAVIGATION -->
+<div class="demo-nav">
+  <button class="demo-nav-btn active" onclick="switchScreen('dashboard', this)">① Dashboard</button>
+  <button class="demo-nav-btn" onclick="switchScreen('loteamentos', this)">② Mapa de Lotes</button>
+  <button class="demo-nav-btn" onclick="switchScreen('vendas', this)">③ Vendas</button>
+  <button class="demo-nav-btn" onclick="switchScreen('cobranca', this)">④ Cobranças</button>
+  <button class="demo-nav-btn" onclick="switchScreen('obras', this)">⑤ Obras</button>
+  <button class="demo-nav-btn" onclick="switchScreen('comunicacao', this)">⑥ Comunicação</button>
+</div>
+
+<div class="mockup-label">
+  🎨 Mockup interativo — <strong>clique nas abas acima</strong> para navegar entre as telas
+</div>
+
+<!-- ================== SCREEN 1: DASHBOARD ================== -->
+<section class="screen-section active" id="screen-dashboard">
+  <div class="screen-label">Visão Geral</div>
+  <h1 class="screen-title">Bom dia, Rafael ☀️<br>Resumo do dia</h1>
+
+  <div class="kpi-grid">
+    <div class="kpi-card highlight">
+      <div class="kpi-icon">💰</div>
+      <div class="kpi-label">Receita Prevista (Nov)</div>
+      <div class="kpi-value">R$&nbsp;842k</div>
+      <div class="kpi-delta">↑ +12% vs out</div>
+      <div class="kpi-bg-shape"></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">📋</div>
+      <div class="kpi-label">Lotes Vendidos</div>
+      <div class="kpi-value">247</div>
+      <div class="kpi-delta">↑ +8 este mês</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">⚠️</div>
+      <div class="kpi-label">Parcelas em Atraso</div>
+      <div class="kpi-value">18</div>
+      <div class="kpi-delta neg">↑ +3 vs ontem</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🏗️</div>
+      <div class="kpi-label">Obras em Andamento</div>
+      <div class="kpi-value">7</div>
+      <div class="kpi-delta">2 concluídas este mês</div>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <div class="card">
+      <div class="card-title">
+        Cobranças — Últimos 6 meses
+        <span class="card-title-action">Ver relatório →</span>
+      </div>
+      <div class="mini-chart" style="margin-top:28px; margin-bottom: 28px;">
+        <div class="bar" style="height:55%; background:linear-gradient(0deg,var(--terra),var(--terra-light));">
+          <span class="bar-amount">R$610k</span>
+          <span class="bar-label">Jun</span>
+        </div>
+        <div class="bar" style="height:68%; background:linear-gradient(0deg,var(--terra),var(--terra-light));">
+          <span class="bar-amount">R$680k</span>
+          <span class="bar-label">Jul</span>
+        </div>
+        <div class="bar" style="height:62%; background:linear-gradient(0deg,var(--terra),var(--terra-light));">
+          <span class="bar-amount">R$640k</span>
+          <span class="bar-label">Ago</span>
+        </div>
+        <div class="bar" style="height:75%; background:linear-gradient(0deg,var(--terra),var(--terra-light));">
+          <span class="bar-amount">R$735k</span>
+          <span class="bar-label">Set</span>
+        </div>
+        <div class="bar" style="height:72%; background:linear-gradient(0deg,var(--terra),var(--terra-light));">
+          <span class="bar-amount">R$752k</span>
+          <span class="bar-label">Out</span>
+        </div>
+        <div class="bar" style="height:82%; background:linear-gradient(0deg,var(--soil),#4A3828); border: 2px solid var(--terra);">
+          <span class="bar-amount" style="color:var(--terra);font-weight:700;">R$842k</span>
+          <span class="bar-label" style="color:var(--terra);font-weight:600;">Nov ●</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Status dos Lotes — Parque das Oliveiras</div>
+      <div class="donut-wrap">
+        <svg class="donut-svg" viewBox="0 0 120 120" width="120" height="120">
+          <!-- Vendidos: 62% = 222.8 deg -->
+          <circle cx="60" cy="60" r="45" fill="none" stroke="#E5DDD4" stroke-width="16"/>
+          <circle cx="60" cy="60" r="45" fill="none" stroke="#C8621A" stroke-width="16"
+            stroke-dasharray="175 107"
+            stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+          <circle cx="60" cy="60" r="45" fill="none" stroke="#4A6741" stroke-width="16"
+            stroke-dasharray="50 232"
+            stroke-dashoffset="-175" transform="rotate(-90 60 60)"/>
+          <circle cx="60" cy="60" r="45" fill="none" stroke="#D4B896" stroke-width="16"
+            stroke-dasharray="57 225"
+            stroke-dashoffset="-225" transform="rotate(-90 60 60)"/>
+          <text x="60" y="56" text-anchor="middle" font-family="Syne,sans-serif" font-size="16" font-weight="700" fill="#2A1F14">62%</text>
+          <text x="60" y="70" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="9" fill="#6B5C4E">vendidos</text>
+        </svg>
+        <div class="donut-legend">
+          <div class="legend-item">
+            <span><span class="legend-dot" style="background:var(--terra)"></span>Vendidos</span>
+            <span class="legend-val">186 lotes</span>
+          </div>
+          <div class="legend-item">
+            <span><span class="legend-dot" style="background:var(--sage)"></span>Reservados</span>
+            <span class="legend-val">24 lotes</span>
+          </div>
+          <div class="legend-item">
+            <span><span class="legend-dot" style="background:var(--sand)"></span>Disponíveis</span>
+            <span class="legend-val">90 lotes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-grid-3">
+    <div class="card" style="grid-column: span 2;">
+      <div class="card-title">Atividade Recente</div>
+      <div class="activity-item">
+        <div class="activity-dot" style="background:var(--sage)"></div>
+        <div>
+          <div class="activity-text">Nova venda confirmada — <strong>Lote 47-B, Parque das Oliveiras</strong> para Carlos Menezes</div>
+          <div class="activity-time">há 23 minutos</div>
+        </div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-dot" style="background:#C87826"></div>
+        <div>
+          <div class="activity-text">Parcela em atraso — <strong>Ana Rodrigues</strong> · Lote 12-A · R$ 1.240</div>
+          <div class="activity-time">há 1 hora</div>
+        </div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-dot" style="background:var(--terra)"></div>
+        <div>
+          <div class="activity-text">Etapa de pavimentação concluída — <strong>Residencial Serra Verde</strong>, Bloco C</div>
+          <div class="activity-time">há 3 horas</div>
+        </div>
+      </div>
+      <div class="activity-item">
+        <div class="activity-dot" style="background:#2A5A8A"></div>
+        <div>
+          <div class="activity-text">34 compradores notificados sobre atualização de cronograma de obras</div>
+          <div class="activity-time">Ontem, 15:32</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Inadimplência</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:8px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;"><span style="color:var(--text-secondary)">Em dia</span><span style="font-weight:600;color:var(--sage)">229</span></div>
+          <div style="height:6px;background:var(--cream);border-radius:3px;overflow:hidden;"><div style="height:100%;width:93%;background:var(--sage);border-radius:3px;"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;"><span style="color:var(--text-secondary)">Atraso &lt;30d</span><span style="font-weight:600;color:#C87826">11</span></div>
+          <div style="height:6px;background:var(--cream);border-radius:3px;overflow:hidden;"><div style="height:100%;width:4.5%;background:#C87826;border-radius:3px;"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;"><span style="color:var(--text-secondary)">Atraso &gt;30d</span><span style="font-weight:600;color:#C85A4A">7</span></div>
+          <div style="height:6px;background:var(--cream);border-radius:3px;overflow:hidden;"><div style="height:100%;width:2.5%;background:#C85A4A;border-radius:3px;"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================== SCREEN 2: LOTEAMENTOS ================== -->
+<section class="screen-section" id="screen-loteamentos">
+  <div class="screen-label">Portfólio</div>
+  <h1 class="screen-title">Loteamentos</h1>
+
+  <div class="lot-grid">
+    <!-- Card 1 -->
+    <div class="lot-card">
+      <div class="lot-map-thumb" style="background:#E8F0E5;">
+        <svg viewBox="0 0 300 160" xmlns="http://www.w3.org/2000/svg">
+          <rect width="300" height="160" fill="#EDF5EA"/>
+          <line x1="0" y1="80" x2="300" y2="80" stroke="#C8D8C4" stroke-width="10"/>
+          <line x1="150" y1="0" x2="150" y2="160" stroke="#C8D8C4" stroke-width="6"/>
+          <!-- lots grid -->
+          <rect x="20" y="20" width="50" height="45" rx="3" fill="#4A6741" opacity="0.7"/>
+          <rect x="78" y="20" width="50" height="45" rx="3" fill="#4A6741" opacity="0.7"/>
+          <rect x="136" y="20" width="50" height="45" rx="3" fill="#C8621A" opacity="0.7"/>
+          <rect x="194" y="20" width="50" height="45" rx="3" fill="#4A6741" opacity="0.7"/>
+          <rect x="252" y="20" width="35" height="45" rx="3" fill="#D4B896" opacity="0.6"/>
+          <rect x="20" y="95" width="50" height="45" rx="3" fill="#4A6741" opacity="0.7"/>
+          <rect x="78" y="95" width="50" height="45" rx="3" fill="#C8621A" opacity="0.7"/>
+          <rect x="136" y="95" width="50" height="45" rx="3" fill="#4A6741" opacity="0.7"/>
+          <rect x="194" y="95" width="50" height="45" rx="3" fill="#D4B896" opacity="0.6"/>
+          <rect x="252" y="95" width="35" height="45" rx="3" fill="#D4B896" opacity="0.6"/>
+        </svg>
+        <span class="lot-status-badge badge-active">● Ativo</span>
+      </div>
+      <div class="lot-info">
+        <div class="lot-name">Parque das Oliveiras</div>
+        <div class="lot-location">📍 Jundiaí, SP · 300 lotes</div>
+        <div class="lot-stats">
+          <div class="lot-stat-item">
+            <span class="lot-stat-val">186</span>
+            <span class="lot-stat-label">Vendidos</span>
+          </div>
+          <div class="lot-stat-item">
+            <span class="lot-stat-val">24</span>
+            <span class="lot-stat-label">Reserv.</span>
+          </div>
+          <div class="lot-stat-item">
+            <span class="lot-stat-val">90</span>
+            <span class="lot-stat-label">Disp.</span>
+          </div>
+        </div>
+        <div class="lot-progress-bar">
+          <div class="lot-progress-fill" style="width:70%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-secondary);margin-top:6px;">
+          <span>70% vendido</span>
+          <span style="color:var(--sage)">Obras concluídas</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="lot-card">
+      <div class="lot-map-thumb" style="background:#FDF0E8;">
+        <svg viewBox="0 0 300 160" xmlns="http://www.w3.org/2000/svg">
+          <rect width="300" height="160" fill="#FDF0E8"/>
+          <line x1="0" y1="80" x2="300" y2="80" stroke="#E8CEB4" stroke-width="8"/>
+          <line x1="100" y1="0" x2="100" y2="160" stroke="#E8CEB4" stroke-width="5"/>
+          <line x1="200" y1="0" x2="200" y2="160" stroke="#E8CEB4" stroke-width="5"/>
+          <rect x="15" y="12" width="68" height="55" rx="3" fill="#C8621A" opacity="0.65"/>
+          <rect x="15" y="75" width="68" height="45" rx="3" fill="#4A6741" opacity="0.65"/>
+          <rect x="110" y="12" width="68" height="55" rx="3" fill="#D4B896" opacity="0.65"/>
+          <rect x="110" y="75" width="68" height="45" rx="3" fill="#D4B896" opacity="0.65"/>
+          <rect x="210" y="12" width="75" height="55" rx="3" fill="#D4B896" opacity="0.65"/>
+          <rect x="210" y="75" width="75" height="45" rx="3" fill="#D4B896" opacity="0.65"/>
+        </svg>
+        <span class="lot-status-badge badge-obras">⚙ Em Obras</span>
+      </div>
+      <div class="lot-info">
+        <div class="lot-name">Residencial Serra Verde</div>
+        <div class="lot-location">📍 Campinas, SP · 180 lotes</div>
+        <div class="lot-stats">
+          <div class="lot-stat-item">
+            <span class="lot-stat-val">62</span>
+            <span class="lot-stat-label">Vendidos</span>
+          </div>
+          <div class="lot-stat-item">
+            <span class="lot-stat-val">18</span>
+            <span class="lot-stat-label">Reserv.</span>
+          </div>
+          <div class="lot-stat-item">
+            <span class="lot-stat-val">100</span>
+            <span class="lot-stat-label">Disp.</span>
+          </div>
+        </div>
+        <div class="lot-progress-bar">
+          <div class="lot-progress-fill" style="width:34%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-secondary);margin-top:6px;">
+          <span>34% vendido</span>
+          <span style="color:var(--terra)">Infra em andamento</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="lot-card">
+      <div class="lot-map-thumb" style="background:#F5F5F0;">
+        <svg viewBox="0 0 300 160" xmlns="http://www.w3.org/2000/svg">
+          <rect width="300" height="160" fill="#F0EFEA"/>
+          <line x1="0" y1="60" x2="300" y2="60" stroke="#DDDBD5" stroke-width="8"/>
+          <line x1="0" y1="110" x2="300" y2="110" stroke="#DDDBD5" stroke-width="5"/>
+          <line x1="80" y1="0" x2="80" y2="160" stroke="#DDDBD5" stroke-width="5"/>
+          <line x1="180" y1="0" x2="180" y2="160" stroke="#DDDBD5" stroke-width="5"/>
+          <rect x="10" y="10" width="58" height="40" rx="3" fill="#D4B896" opacity="0.5"/>
+          <rect x="90" y="10" width="78" height="40" rx="3" fill="#D4B896" opacity="0.5"/>
+          <rect x="190" y="10" width="95" height="40" rx="3" fill="#D4B896" opacity="0.5"/>
+          <rect x="10" y="70" width="58" height="30" rx="3" fill="#D4B896" opacity="0.5"/>
+          <rect x="90" y="70" width="78" height="30" rx="3" fill="#D4B896" opacity="0.5"/>
+          <rect x="190" y="70" width="95" height="30" rx="3" fill="#D4B896" opacity="0.5"/>
+          <text x="150" y="140" text-anchor="middle" font-family="Syne,sans-serif" font-size="13" fill="#8A8680" opacity="0.8">Prospecção</text>
+        </svg>
+        <span class="lot-status-badge badge-prospect">◌ Prospecção</span>
+      </div>
+      <div class="lot-info">
+        <div class="lot-name">Vila Horizonte</div>
+        <div class="lot-location">📍 Sorocaba, SP · 420 lotes (planejado)</div>
+        <div class="lot-stats">
+          <div class="lot-stat-item">
+            <span class="lot-stat-val">—</span>
+            <span class="lot-stat-label">Vendidos</span>
+          </div>
+          <div class="lot-stat-item">
+            <span class="lot-stat-val">12</span>
+            <span class="lot-stat-label">Pré-reserv.</span>
+          </div>
+          <div class="lot-stat-item">
+            <span class="lot-stat-val">Q2 25</span>
+            <span class="lot-stat-label">Lançamento</span>
+          </div>
+        </div>
+        <div class="lot-progress-bar">
+          <div class="lot-progress-fill" style="width:8%;background:linear-gradient(90deg,var(--concrete),var(--sand))"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-secondary);margin-top:6px;">
+          <span>Aprovação pendente</span>
+          <span style="color:var(--concrete)">Em planejamento</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================== SCREEN 3: VENDAS ================== -->
+<section class="screen-section" id="screen-vendas">
+  <div class="vendas-header">
+    <div>
+      <div class="screen-label">Gestão Comercial</div>
+      <h1 class="screen-title" style="margin-bottom:0">Vendas</h1>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <button class="btn-secondary">↓ Exportar</button>
+      <button class="btn-primary">＋ Nova Venda</button>
+    </div>
+  </div>
+
+  <div class="filter-row">
+    <div class="filter-chip active">Todos</div>
+    <div class="filter-chip">Ativos</div>
+    <div class="filter-chip">Em Atraso</div>
+    <div class="filter-chip">Em Análise</div>
+    <div class="filter-chip">Parque das Oliveiras</div>
+    <div class="filter-chip">Serra Verde</div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-header">
+      <span>Cliente</span>
+      <span>Lote</span>
+      <span>Valor Total</span>
+      <span>Parcelas</span>
+      <span>Status</span>
+      <span>Ações</span>
+    </div>
+
+    <div class="table-row">
+      <div class="client-cell">
+        <div class="client-av" style="background:#C8621A">CM</div>
+        <div>
+          <div class="client-name">Carlos Menezes</div>
+          <div class="client-email">carlos.m@gmail.com</div>
+        </div>
+      </div>
+      <div>
+        <div class="cell-text">Lote 47-B</div>
+        <div class="cell-sub">Parque das Oliveiras</div>
+      </div>
+      <div><div class="cell-text">R$ 148.000</div><div class="cell-sub">72x parcelas</div></div>
+      <div><div class="cell-text">3 / 72</div><div class="cell-sub">Pago: R$ 6.165</div></div>
+      <div><span class="status-badge status-ativo">● Em dia</span></div>
+      <div><button style="font-size:12px;border:none;background:none;cursor:pointer;color:var(--terra);font-family:'DM Sans',sans-serif;">Ver →</button></div>
+    </div>
+
+    <div class="table-row">
+      <div class="client-cell">
+        <div class="client-av" style="background:#4A6741">AR</div>
+        <div>
+          <div class="client-name">Ana Rodrigues</div>
+          <div class="client-email">ana.r@outlook.com</div>
+        </div>
+      </div>
+      <div>
+        <div class="cell-text">Lote 12-A</div>
+        <div class="cell-sub">Parque das Oliveiras</div>
+      </div>
+      <div><div class="cell-text">R$ 132.000</div><div class="cell-sub">60x parcelas</div></div>
+      <div><div class="cell-text">14 / 60</div><div class="cell-sub">Pago: R$ 30.800</div></div>
+      <div><span class="status-badge status-atraso">⚠ Em atraso</span></div>
+      <div><button style="font-size:12px;border:none;background:none;cursor:pointer;color:var(--terra);font-family:'DM Sans',sans-serif;">Ver →</button></div>
+    </div>
+
+    <div class="table-row">
+      <div class="client-cell">
+        <div class="client-av" style="background:#2A5A8A">PS</div>
+        <div>
+          <div class="client-name">Paulo Siqueira</div>
+          <div class="client-email">paulo.s@empresa.com</div>
+        </div>
+      </div>
+      <div>
+        <div class="cell-text">Lote 88-C</div>
+        <div class="cell-sub">Serra Verde</div>
+      </div>
+      <div><div class="cell-text">R$ 215.000</div><div class="cell-sub">84x parcelas</div></div>
+      <div><div class="cell-text">1 / 84</div><div class="cell-sub">Pago: R$ 25.580</div></div>
+      <div><span class="status-badge status-analise">⏳ Em análise</span></div>
+      <div><button style="font-size:12px;border:none;background:none;cursor:pointer;color:var(--terra);font-family:'DM Sans',sans-serif;">Ver →</button></div>
+    </div>
+
+    <div class="table-row">
+      <div class="client-cell">
+        <div class="client-av" style="background:#7A4AAA">MF</div>
+        <div>
+          <div class="client-name">Mariana Ferreira</div>
+          <div class="client-email">mferreira@hotmail.com</div>
+        </div>
+      </div>
+      <div>
+        <div class="cell-text">Lote 33-A</div>
+        <div class="cell-sub">Parque das Oliveiras</div>
+      </div>
+      <div><div class="cell-text">R$ 162.000</div><div class="cell-sub">72x parcelas</div></div>
+      <div><div class="cell-text">28 / 72</div><div class="cell-sub">Pago: R$ 63.000</div></div>
+      <div><span class="status-badge status-ativo">● Em dia</span></div>
+      <div><button style="font-size:12px;border:none;background:none;cursor:pointer;color:var(--terra);font-family:'DM Sans',sans-serif;">Ver →</button></div>
+    </div>
+
+    <div class="table-row">
+      <div class="client-cell">
+        <div class="client-av" style="background:#C87826">JO</div>
+        <div>
+          <div class="client-name">José Oliveira</div>
+          <div class="client-email">j.oliveira@gmail.com</div>
+        </div>
+      </div>
+      <div>
+        <div class="cell-text">Lote 19-B</div>
+        <div class="cell-sub">Serra Verde</div>
+      </div>
+      <div><div class="cell-text">R$ 98.000</div><div class="cell-sub">48x parcelas</div></div>
+      <div><div class="cell-text">7 / 48</div><div class="cell-sub">Pago: R$ 14.291</div></div>
+      <div><span class="status-badge status-atraso">⚠ Em atraso</span></div>
+      <div><button style="font-size:12px;border:none;background:none;cursor:pointer;color:var(--terra);font-family:'DM Sans',sans-serif;">Ver →</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================== SCREEN 4: COBRANÇAS ================== -->
+<section class="screen-section" id="screen-cobranca">
+  <div class="screen-label">Financeiro</div>
+  <h1 class="screen-title">Cobranças & Parcelas</h1>
+
+  <div class="cobranca-layout">
+    <div class="sidebar-panel">
+      <div class="sidebar-panel-header">
+        <div class="sidebar-title">Contratos com Pendência</div>
+        <div class="sidebar-sub">18 parcelas em atraso</div>
+      </div>
+      <div class="sidebar-list">
+        <div class="sidebar-item selected">
+          <div>
+            <div class="si-name">Ana Rodrigues</div>
+            <div class="si-info">Lote 12-A · Oliveiras</div>
+          </div>
+          <span class="si-badge status-atraso">R$ 1.240</span>
+        </div>
+        <div class="sidebar-item">
+          <div>
+            <div class="si-name">José Oliveira</div>
+            <div class="si-info">Lote 19-B · Serra Verde</div>
+          </div>
+          <span class="si-badge status-atraso">R$ 2.040</span>
+        </div>
+        <div class="sidebar-item">
+          <div>
+            <div class="si-name">Roberto Lima</div>
+            <div class="si-info">Lote 55-C · Oliveiras</div>
+          </div>
+          <span class="si-badge status-atraso">R$ 890</span>
+        </div>
+        <div class="sidebar-item">
+          <div>
+            <div class="si-name">Fernanda Costa</div>
+            <div class="si-info">Lote 8-D · Oliveiras</div>
+          </div>
+          <span class="si-badge" style="background:#FFF4E6;color:#C87A26;">R$ 1.680</span>
+        </div>
+        <div class="sidebar-item">
+          <div>
+            <div class="si-name">Marcos Alves</div>
+            <div class="si-info">Lote 71-A · Serra Verde</div>
+          </div>
+          <span class="si-badge" style="background:#FFF4E6;color:#C87A26;">R$ 3.200</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="parcela-detail">
+      <div class="parcela-hero">
+        <div class="ph-eyebrow">Detalhes do Contrato</div>
+        <div class="ph-name">Ana Rodrigues</div>
+        <div class="ph-lot">Lote 12-A · Parque das Oliveiras · Jundiaí, SP</div>
+        <div class="ph-stats">
+          <div>
+            <div class="ph-stat-val">R$ 2.055</div>
+            <div class="ph-stat-label">Parcela mensal</div>
+          </div>
+          <div>
+            <div class="ph-stat-val">14/60</div>
+            <div class="ph-stat-label">Pagas</div>
+          </div>
+          <div>
+            <div class="ph-stat-val">R$ 1.240</div>
+            <div class="ph-stat-label">Em atraso</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          Histórico de Parcelas
+          <div style="display:flex;gap:8px;">
+            <button class="btn-secondary" style="padding:6px 14px;font-size:12px;">📨 Cobrar</button>
+            <button class="btn-primary" style="padding:8px 16px;font-size:12px;">Registrar Pagamento</button>
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="ti-dot paid">✓</div>
+            <div class="ti-content">
+              <div class="ti-top">
+                <span class="ti-title">Parcela 14 — Out/2024</span>
+                <span class="ti-val" style="color:var(--sage)">R$ 2.055</span>
+              </div>
+              <div class="ti-date">Pago em 05/10/2024</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="ti-dot overdue">!</div>
+            <div class="ti-content">
+              <div class="ti-top">
+                <span class="ti-title">Parcela 15 — Nov/2024</span>
+                <span class="ti-val" style="color:#C85A4A">R$ 1.240 (parcial)</span>
+              </div>
+              <div class="ti-date">Vencida em 05/11/2024 · 20 dias em atraso</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="ti-dot pending">⏳</div>
+            <div class="ti-content">
+              <div class="ti-top">
+                <span class="ti-title">Parcela 16 — Dez/2024</span>
+                <span class="ti-val">R$ 2.055</span>
+              </div>
+              <div class="ti-date">Vence em 05/12/2024</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="ti-dot pending">⏳</div>
+            <div class="ti-content">
+              <div class="ti-top">
+                <span class="ti-title">Parcela 17 — Jan/2025</span>
+                <span class="ti-val">R$ 2.055</span>
+              </div>
+              <div class="ti-date">Vence em 05/01/2025</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================== SCREEN 5: OBRAS ================== -->
+<section class="screen-section" id="screen-obras">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:32px;">
+    <div>
+      <div class="screen-label">Infraestrutura</div>
+      <h1 class="screen-title" style="margin-bottom:0">Acompanhamento de Obras</h1>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn-secondary">⬛ Serra Verde</button>
+      <button class="btn-secondary" style="border-color:var(--terra);color:var(--terra);">⬛ Parque Oliveiras</button>
+    </div>
+  </div>
+
+  <div class="obras-kanban">
+    <!-- Col 1: Planejamento -->
+    <div class="kanban-col">
+      <div class="kanban-col-header">
+        <span class="kanban-col-title">Planejamento</span>
+        <span class="kanban-count">2</span>
+      </div>
+      <div class="kanban-card">
+        <span class="kc-tag tag-energia">Energia</span>
+        <div class="kc-name">Rede elétrica subterrânea — Bloco D</div>
+        <div class="kc-lot">Serra Verde</div>
+        <div class="kc-progress"><div class="kc-fill" style="width:0%"></div></div>
+        <div class="kc-meta">
+          <span>0% · Início Jan/25</span>
+          <div class="kc-avatars">
+            <div class="kc-av" style="background:#2A5A8A">JA</div>
+          </div>
+        </div>
+      </div>
+      <div class="kanban-card">
+        <span class="kc-tag tag-demarcacao">Demarcação</span>
+        <div class="kc-name">Topografia e demarcação — Área Sul</div>
+        <div class="kc-lot">Serra Verde</div>
+        <div class="kc-progress"><div class="kc-fill" style="width:5%;background:linear-gradient(90deg,var(--concrete),var(--sand))"></div></div>
+        <div class="kc-meta">
+          <span>5% · Início Fev/25</span>
+          <div class="kc-avatars">
+            <div class="kc-av" style="background:#7A4AAA">MR</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Col 2: Em Andamento -->
+    <div class="kanban-col">
+      <div class="kanban-col-header">
+        <span class="kanban-col-title" style="color:var(--terra)">Em Andamento</span>
+        <span class="kanban-count" style="background:rgba(200,98,26,0.1);color:var(--terra)">3</span>
+      </div>
+      <div class="kanban-card">
+        <span class="kc-tag tag-pavimentacao">Pavimentação</span>
+        <div class="kc-name">Pavimentação Asfáltica — Av. Central</div>
+        <div class="kc-lot">Parque das Oliveiras</div>
+        <div class="kc-progress"><div class="kc-fill" style="width:65%"></div></div>
+        <div class="kc-meta">
+          <span>65% · Prazo 20/Jan</span>
+          <div class="kc-avatars">
+            <div class="kc-av" style="background:#C8621A">TS</div>
+            <div class="kc-av" style="background:#4A6741">PL</div>
+          </div>
+        </div>
+      </div>
+      <div class="kanban-card">
+        <span class="kc-tag tag-esgoto">Saneamento</span>
+        <div class="kc-name">Rede de esgoto — Bloco B e C</div>
+        <div class="kc-lot">Serra Verde</div>
+        <div class="kc-progress"><div class="kc-fill" style="width:42%"></div></div>
+        <div class="kc-meta">
+          <span>42% · Prazo 15/Feb</span>
+          <div class="kc-avatars">
+            <div class="kc-av" style="background:#C87826">AO</div>
+            <div class="kc-av" style="background:#C85A4A">BM</div>
+          </div>
+        </div>
+      </div>
+      <div class="kanban-card">
+        <span class="kc-tag tag-infra">Infraestrutura</span>
+        <div class="kc-name">Galerias pluviais — Zona Leste</div>
+        <div class="kc-lot">Parque das Oliveiras</div>
+        <div class="kc-progress"><div class="kc-fill" style="width:78%"></div></div>
+        <div class="kc-meta">
+          <span>78% · Prazo 08/Jan</span>
+          <div class="kc-avatars">
+            <div class="kc-av" style="background:#4A6741">RC</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Col 3: Revisão -->
+    <div class="kanban-col">
+      <div class="kanban-col-header">
+        <span class="kanban-col-title">Revisão/Vistoria</span>
+        <span class="kanban-count">2</span>
+      </div>
+      <div class="kanban-card">
+        <span class="kc-tag tag-pavimentacao">Pavimentação</span>
+        <div class="kc-name">Calçadas e guias — Setor Norte</div>
+        <div class="kc-lot">Parque das Oliveiras</div>
+        <div class="kc-progress"><div class="kc-fill" style="width:95%"></div></div>
+        <div class="kc-meta">
+          <span>95% · Aguard. laudo</span>
+          <div class="kc-avatars">
+            <div class="kc-av" style="background:#2A5A8A">VL</div>
+          </div>
+        </div>
+      </div>
+      <div class="kanban-card">
+        <span class="kc-tag tag-esgoto">Saneamento</span>
+        <div class="kc-name">Abastecimento d'água — Bloco A</div>
+        <div class="kc-lot">Serra Verde</div>
+        <div class="kc-progress"><div class="kc-fill" style="width:90%"></div></div>
+        <div class="kc-meta">
+          <span>90% · Vistoria 12/Jan</span>
+          <div class="kc-avatars">
+            <div class="kc-av" style="background:#C8621A">FA</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Col 4: Concluídas -->
+    <div class="kanban-col">
+      <div class="kanban-col-header">
+        <span class="kanban-col-title" style="color:var(--sage)">Concluídas</span>
+        <span class="kanban-count" style="background:#EAF5E8;color:var(--sage)">2</span>
+      </div>
+      <div class="kanban-card" style="opacity:0.75;">
+        <span class="kc-tag tag-infra">Infraestrutura</span>
+        <div class="kc-name">Terraplanagem — Área Total</div>
+        <div class="kc-lot">Parque das Oliveiras</div>
+        <div class="kc-progress"><div class="kc-fill" style="width:100%;background:var(--sage)"></div></div>
+        <div class="kc-meta">
+          <span style="color:var(--sage)">✓ Concluído Nov/24</span>
+        </div>
+      </div>
+      <div class="kanban-card" style="opacity:0.75;">
+        <span class="kc-tag tag-demarcacao">Demarcação</span>
+        <div class="kc-name">Demarcação e averbação — Lotes 1-100</div>
+        <div class="kc-lot">Parque das Oliveiras</div>
+        <div class="kc-progress"><div class="kc-fill" style="width:100%;background:var(--sage)"></div></div>
+        <div class="kc-meta">
+          <span style="color:var(--sage)">✓ Concluído Out/24</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================== SCREEN 6: COMUNICAÇÃO ================== -->
+<section class="screen-section" id="screen-comunicacao">
+  <div class="screen-label">Relacionamento</div>
+  <h1 class="screen-title">Comunicação com Compradores</h1>
+
+  <div class="comms-layout">
+    <div class="compose-card">
+      <div class="compose-title">Enviar Mensagem</div>
+      <div class="channel-row">
+        <div class="channel-btn active">
+          <span class="ch-icon">💬</span>
+          WhatsApp
+        </div>
+        <div class="channel-btn">
+          <span class="ch-icon">📧</span>
+          E-mail
+        </div>
+        <div class="channel-btn">
+          <span class="ch-icon">📱</span>
+          SMS
+        </div>
+        <div class="channel-btn">
+          <span class="ch-icon">🔔</span>
+          Push
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Destinatários</label>
+        <select class="form-select">
+          <option>Todos os compradores</option>
+          <option>Parque das Oliveiras — todos</option>
+          <option>Serra Verde — todos</option>
+          <option>Compradores em atraso</option>
+          <option>Selecionar individualmente...</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Assunto / Título</label>
+        <input class="form-input" type="text" placeholder="Ex: Atualização de obras — Novembro 2024" value="Atualização de obras — Novembro 2024"/>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Mensagem</label>
+        <textarea class="form-textarea">Olá, {nome}! 👋
+
+Temos novidades sobre as obras no Parque das Oliveiras. A pavimentação da Av. Central está 65% concluída e prevista para Janeiro. Fique tranquilo(a), estamos dentro do prazo!</textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Agendamento</label>
+        <select class="form-select">
+          <option>Enviar agora</option>
+          <option>Agendar para amanhã, 9h</option>
+          <option>Escolher data e hora...</option>
+        </select>
+      </div>
+
+      <div style="display:flex;gap:10px;">
+        <button class="btn-secondary" style="flex:1">👁 Preview</button>
+        <button class="btn-primary" style="flex:2;justify-content:center;">📨 Enviar para 247 compradores</button>
+      </div>
+    </div>
+
+    <div class="msgs-panel">
+      <div class="msgs-header">
+        <span class="msgs-title">Mensagens Recentes</span>
+        <button class="btn-secondary" style="padding:6px 14px;font-size:12px;">Filtrar</button>
+      </div>
+
+      <div class="msg-item unread">
+        <div class="msg-av" style="background:#C8621A">CM</div>
+        <div>
+          <div class="msg-name">Carlos Menezes</div>
+          <div class="msg-preview">Boa tarde! Queria saber se posso antecipar as próximas parcelas. Tem algum desconto?</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="msg-time">14:32</div>
+          <div class="msg-unread-dot"></div>
+        </div>
+      </div>
+
+      <div class="msg-item unread">
+        <div class="msg-av" style="background:#4A6741">AR</div>
+        <div>
+          <div class="msg-name">Ana Rodrigues</div>
+          <div class="msg-preview">Recebi a cobrança mas estou passando por dificuldades. Poderia parcelar o atraso?</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="msg-time">13:15</div>
+          <div class="msg-unread-dot"></div>
+        </div>
+      </div>
+
+      <div class="msg-item">
+        <div class="msg-av" style="background:#7A4AAA">MF</div>
+        <div>
+          <div class="msg-name">Mariana Ferreira</div>
+          <div class="msg-preview">Obrigada pelo aviso sobre a obra! Animada para o Natal já no lote 🎉</div>
+        </div>
+        <div>
+          <div class="msg-time">Ontem</div>
+        </div>
+      </div>
+
+      <div class="msg-item">
+        <div class="msg-av" style="background:#2A5A8A">PS</div>
+        <div>
+          <div class="msg-name">Paulo Siqueira</div>
+          <div class="msg-preview">Gostaria de mais informações sobre o cronograma de entrega das obras no Serra Verde.</div>
+        </div>
+        <div>
+          <div class="msg-time">Seg</div>
+        </div>
+      </div>
+
+      <div class="msg-item">
+        <div class="msg-av" style="background:#C87826">JO</div>
+        <div>
+          <div class="msg-name">José Oliveira</div>
+          <div class="msg-preview">Quando começa a pavimentação na rua do meu lote? Você sabe me dizer?</div>
+        </div>
+        <div>
+          <div class="msg-time">Dom</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function switchScreen(name, btn) {
+    document.querySelectorAll('.screen-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.demo-nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    btn.classList.add('active');
+    // sync top nav
+    const navLabels = ['dashboard','loteamentos','vendas','cobranca','obras','comunicacao'];
+    const idx = navLabels.indexOf(name);
+    document.querySelectorAll('.nav-tab').forEach((t,i) => {
+      t.classList.toggle('active', i === idx);
+    });
+  }
+</script>
+</body>
+</html>
